@@ -18,16 +18,7 @@ jobs:
           v=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | sed -E 's/.*gradle-([0-9.]+)-.*/\1/')
           echo "v=$v" >> $GITHUB_OUTPUT
       - name: Create debug keystore
-        run: |
-          F=app/build.gradle.kts
-          get() { grep -E "$1" $F | head -1 | sed -E 's/.*"([^"]*)".*/\1/'; }
-          SP=$(get storePassword); KA=$(get keyAlias); KP=$(get keyPassword)
-          SP=${SP:-android}; KA=${KA:-androiddebugkey}; KP=${KP:-$SP}
-          echo "alias=$KA"
-          keytool -genkeypair -keystore debug.keystore -storetype JKS \
-            -storepass "$SP" -keypass "$KP" -alias "$KA" \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+        run: keytool -genkeypair -keystore debug.keystore -storetype PKCS12 -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ steps.gv.outputs.v }}
@@ -44,3 +35,4 @@ jobs:
         with:
           name: Arrowblast-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          
